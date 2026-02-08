@@ -136,9 +136,24 @@ export default function Lightbox({
         </button>
       )}
 
-      {/* Counter */}
-      <div className="absolute bottom-4 text-white/50 text-sm">
-        {currentIndex + 1} / {photos.length}
+      {/* Counter + EXIF */}
+      <div
+        className="absolute bottom-4 text-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="text-white/50 text-sm">
+          {currentIndex + 1} / {photos.length}
+        </div>
+        {photo.exif && (
+          <div className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-white/40 text-xs">
+            {photo.exif.camera && <span>{photo.exif.camera}</span>}
+            {photo.exif.lens && <span>{photo.exif.lens}</span>}
+            {photo.exif.focalLength && <span>{photo.exif.focalLength}</span>}
+            {photo.exif.aperture && <span>{photo.exif.aperture}</span>}
+            {photo.exif.shutterSpeed && <span>{photo.exif.shutterSpeed}</span>}
+            {photo.exif.iso && <span>ISO {photo.exif.iso}</span>}
+          </div>
+        )}
       </div>
     </div>
   );

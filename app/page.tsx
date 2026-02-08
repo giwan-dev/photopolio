@@ -1,9 +1,11 @@
 import { Suspense } from "react";
-import { photos } from "@/data/photos";
+import { getPhotos } from "@/lib/photos";
 import PhotoGrid from "@/components/PhotoGrid";
 import ThemeToggle from "@/components/ThemeToggle";
 
-export default function Home() {
+export default async function Home() {
+  const photos = await getPhotos();
+
   return (
     <main className="min-h-screen">
       <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-gray-950/80 border-b border-gray-200 dark:border-gray-800">
