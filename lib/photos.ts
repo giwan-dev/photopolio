@@ -5,6 +5,7 @@ import exifr from "exifr";
 import { type Photo, type ExifData } from "@/data/photos";
 
 const PHOTOS_DIR = path.join(process.cwd(), "public", "photos");
+const CRITIQUES_PATH = path.join(process.cwd(), "data", "critiques.json");
 const EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
 function formatShutterSpeed(exposureTime: number): string {
@@ -58,6 +59,15 @@ async function readExif(buffer: Buffer): Promise<ExifData | undefined> {
   }
 }
 
+function loadCritiques(): Record<string, { critique: string }> {
+  try {
+    if (fs.existsSync(CRITIQUES_PATH)) {
+      return JSON.parse(fs.readFileSync(CRITIQUES_PATH, "utf-8"));
+    }
+  } catch {}
+  return {};
+}
+
 export async function getPhotos(): Promise<Photo[]> {
   if (!fs.existsSync(PHOTOS_DIR)) return [];
 
@@ -66,6 +76,7 @@ export async function getPhotos(): Promise<Photo[]> {
     .filter((f) => EXTENSIONS.has(path.extname(f).toLowerCase()))
     .sort();
 
+  const critiques = loadCritiques();
   const photos: Photo[] = [];
 
   for (const file of files) {
@@ -85,6 +96,7 @@ export async function getPhotos(): Promise<Photo[]> {
       width: dimensions.width,
       height: dimensions.height,
       exif,
+      critique: critiques[name]?.critique,
     });
   }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useState } from "react";
 import { type Photo } from "@/data/photos";
 
 interface LightboxProps {
@@ -20,6 +20,7 @@ export default function Lightbox({
   const photo = photos[currentIndex];
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex < photos.length - 1;
+  const [showCritique, setShowCritique] = useState(false);
 
   const goToPrev = useCallback(() => {
     if (hasPrev) onNavigate(currentIndex - 1);
@@ -30,8 +31,18 @@ export default function Lightbox({
   }, [hasNext, currentIndex, onNavigate]);
 
   useEffect(() => {
+    setShowCritique(false);
+  }, [currentIndex]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        if (showCritique) {
+          setShowCritique(false);
+        } else {
+          onClose();
+        }
+      }
       if (e.key === "ArrowLeft") goToPrev();
       if (e.key === "ArrowRight") goToNext();
     };
@@ -43,7 +54,7 @@ export default function Lightbox({
       document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose, goToPrev, goToNext]);
+  }, [onClose, goToPrev, goToNext, showCritique]);
 
   return (
     <div
@@ -136,7 +147,7 @@ export default function Lightbox({
         </button>
       )}
 
-      {/* Counter + EXIF */}
+      {/* Counter + EXIF + Critique button */}
       <div
         className="absolute bottom-4 text-center"
         onClick={(e) => e.stopPropagation()}
@@ -154,7 +165,54 @@ export default function Lightbox({
             {photo.exif.iso && <span>ISO {photo.exif.iso}</span>}
           </div>
         )}
+        {photo.critique && (
+          <button
+            onClick={() => setShowCritique(true)}
+            className="mt-2 px-3 py-1 text-xs text-white/60 hover:text-white border border-white/20 hover:border-white/40 rounded-full transition-colors"
+          >
+            AI 크리틱
+          </button>
+        )}
       </div>
+
+      {/* Critique panel */}
+      {showCritique && photo.critique && (
+        <div
+          className="absolute inset-0 z-20 flex items-center justify-center"
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowCritique(false);
+          }}
+        >
+          <div
+            className="relative max-w-lg w-full mx-4 max-h-[70vh] bg-black/80 backdrop-blur-md border border-white/10 rounded-xl p-6 overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setShowCritique(false)}
+              className="absolute top-3 right-3 text-white/50 hover:text-white transition-colors"
+              aria-label="Close critique"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="w-5 h-5"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </button>
+            <h3 className="text-white/80 text-sm font-medium mb-3">AI 크리틱</h3>
+            <p className="text-white/70 text-sm leading-relaxed whitespace-pre-line">
+              {photo.critique}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
